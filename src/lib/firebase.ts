@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { connectAuthEmulator, getAuth, GoogleAuthProvider } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -11,30 +11,27 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Validate that we have at least the critical keys before using the real config
-const isConfigValid = 
-  process.env.NEXT_PUBLIC_FIREBASE_API_KEY && 
-  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+export const hasFirebaseConfig = !!(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-const app = getApps().length > 0 
-  ? getApp() 
-  : initializeApp(isConfigValid ? firebaseConfig : {
-      apiKey: "placeholder-api-key",
-      authDomain: "placeholder-auth-domain",
-      projectId: "placeholder-next-chapter", // MUST have a project-id structure
-      storageBucket: "placeholder-storage-bucket",
-      messagingSenderId: "placeholder-messaging-sender-id",
-      appId: "placeholder-app-id",
-    });
+/** Local testing only: NEXT_PUBLIC_EMULATOR=1 uses made-up accounts and books on this computer. */
+export const usesEmulator = process.env.NEXT_PUBLIC_EMULATOR === "1";
+
+const isNew = getApps().length === 0;
+const app = isNew
+  ? initializeApp(hasFirebaseConfig ? firebaseConfig : { apiKey: "placeholder", projectId: "placeholder-next-chapter", appId: "placeholder" })
+  : getApp();
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+
+// Books are kept on the device too, so the app opens and saves without a connection.
+export const db = isNew && typeof window !== "undefined"
+  ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
+  : getFirestore(app);
+
+if (usesEmulator && isNew && typeof window !== "undefined") {
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+}
+
 export const googleProvider = new GoogleAuthProvider();
-
-// Custom Google provider setup to prompt select_account
-googleProvider.setCustomParameters({
-  prompt: "select_account"
-});
-
-export { app };
-export const hasFirebaseConfig = !!isConfigValid;
+googleProvider.setCustomParameters({ prompt: "select_account" });
