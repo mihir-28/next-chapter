@@ -1,53 +1,22 @@
 {
-  "name": "Next Chapter ARC Tracker",
+  "id": "/",
+  "name": "Next Chapter: ARC Tracker",
   "short_name": "Next Chapter",
-  "description": "Track Advance Reader Copies (ARCs) and review deadlines.",
+  "description": "Know which advance copy to read next, and when its review is due.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f121d",
-  "theme_color": "#0f121d",
-  "orientation": "portrait-primary",
+  "background_color": "#1B0F2E",
+  "theme_color": "#1B0F2E",
+  "categories": ["books", "productivity"],
   "icons": [
-    {
-      "src": "/android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/android-chrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/withbg/android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/withbg/android-chrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/maskable-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    {
-      "name": "Add ARC",
-      "url": "/add",
-      "description": "Add a new Advance Reader Copy"
-    },
-    {
-      "name": "Library",
-      "url": "/library",
-      "description": "View your ARC library"
-    },
-    {
-      "name": "Kanban Board",
-      "url": "/kanban",
-      "description": "View reading progress board"
-    }
+    { "name": "Add a book", "url": "/add" },
+    { "name": "Library", "url": "/library" }
   ]
 }

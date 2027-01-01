@@ -1,7 +1,7 @@
 """Builds every file in brand/ from one place: logos, banners, concept screens, brand book.
 
 Run: python brand/source/build.py
-Needs: pip install fonttools playwright, and Google Chrome.
+Needs: pip install fonttools playwright pillow, and Google Chrome.
 """
 import io, tempfile, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -184,6 +184,26 @@ def book():
     return f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Next Chapter brand book</title>{FONTS}<style>{BASE}{CSS_B}</style></head><body>{"".join(p)}</body></html>'
 
 
+def web_icons(shot):
+    """Everything the website and installed app use, straight into public/."""
+    pub = "../public"
+    tile = lambda size, scale=3.05, **k: app_icon(attr=f'width="{size}"', scale=scale, **k)
+    icon_shots = [
+        (tile(192, 4.2, rx=112), "android-chrome-192x192.png", 192), (tile(512, 4.2, rx=112), "android-chrome-512x512.png", 512),
+        (tile(192), "maskable-192x192.png", 192), (tile(512), "maskable-512x512.png", 512), (tile(180, 3.6), "apple-touch-icon.png", 180),
+        (tile(16, 5, rx=96), "favicon-16x16.png", 16), (tile(32, 5, rx=96), "favicon-32x32.png", 32), (tile(48, 5, rx=96), "favicon-48x48.png", 48),
+        # Android shows only the shape of this one, next to notifications.
+        (app_icon(attr='width="96"', scale=5, bg="none", b="#fff", r="#fff"), "badge-96x96.png", 96),
+    ]
+    shot([(html, f"{pub}/{name}", size, size, 1) for html, name, size in icon_shots])
+    from PIL import Image
+    pics = [Image.open(OUT / pub / f"favicon-{n}x{n}.png") for n in (48, 32, 16)]
+    pics[0].save(OUT / pub / "favicon.ico", sizes=[(48, 48), (32, 32), (16, 16)], append_images=pics[1:])
+    (OUT / pub / "favicon-48x48.png").unlink()
+    (OUT / pub / "icon.svg").write_text(app_icon(rx=112, scale=4.2), encoding="utf8")
+    (OUT / pub / "og.png").write_bytes((OUT / "banners" / "link-preview-1200x630.png").read_bytes())
+
+
 def main():
     for d in ("logo", "banners", "concepts"):
         (OUT / d).mkdir(exist_ok=True)
@@ -202,6 +222,7 @@ def main():
     with ThreadPoolExecutor(3) as pool:  # independent, so render side by side
         for job in [pool.submit(shoot, shots[::2]), pool.submit(shoot, shots[1::2]), pool.submit(pdf)]:
             job.result()
+    web_icons(shoot)
 
 
 def shoot(shots):
@@ -211,7 +232,7 @@ def shoot(shots):
             pg = br.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
             pg.set_content(f"<!DOCTYPE html><meta charset=utf-8>{FONTS}<style>{BASE}{CSS_P}</style>{html}", wait_until="load")
             load_fonts(pg)
-            pg.screenshot(path=str(OUT / path))
+            pg.screenshot(path=str(OUT / path), omit_background=True)
             pg.close()
 
 
