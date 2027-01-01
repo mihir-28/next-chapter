@@ -69,6 +69,17 @@ Covers you upload are shrunk on the device and stored in the record itself, beca
 | **Offline** | The [service worker](../public/sw.js) saves every page | Everything is in the app |
 | **Back button** | The browser's | Closes a dialog, goes back, or leaves from Home |
 
+## Moving between screens
+
+The browser's own [view transitions](https://developer.mozilla.org/docs/Web/API/View_Transition_API) do the work, so there is no animation library:
+
+- Going deeper slides one way, and coming back the other. Screens with one job, such as adding a book, rise like a sheet.
+- A book's cover travels from the list into its page, and back.
+- Cards glide to their new place when a book moves.
+
+[`motion`](../src/lib/motion.ts) also remembers the way you came, because browsers don't animate their own back button. A browser without view transitions
+simply changes the screen.
+
 ## When things go wrong
 
 | What happens | What Next Chapter does |

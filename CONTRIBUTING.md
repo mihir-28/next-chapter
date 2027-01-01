@@ -60,4 +60,6 @@ Before you change something, it helps to know that:
 - **Every page is a plain file.** That is how the Android app carries them, so a page can't rely on a server.
 - **Full page loads don't work in the Android app.** Use `Link` and the router.
 - **Next.js here is version 16**, and differs from older guides. Its own documents are in `node_modules/next/dist/docs`.
+- **Motion shows where things went.** Give every new `Link` a direction with `transitionTypes`, from the list in `src/lib/motion.ts`. The looks are at the end of
+  `globals.css`, and people who ask their device for less motion get none.
 - **Colours and type** come from the brand palette at the top of `src/app/globals.css`, in both themes.
