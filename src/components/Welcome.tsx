@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { canUseEmail, explainAuthError, resetPassword, signInWithEmail, signInWithGoogle, signUpWithEmail } from "@/context/AuthContext";
 import { hasFirebaseConfig } from "@/lib/firebase";
@@ -33,6 +33,16 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; good?: boolean } | null>(null);
   const [visible, setVisible] = useState(false);
+
+  // What lies behind the page shows around the phone's own bars, so it turns violet too.
+  useEffect(() => {
+    document.documentElement.dataset.screen = "welcome";
+    window.dispatchEvent(new Event("themechoice"));
+    return () => {
+      delete document.documentElement.dataset.screen;
+      window.dispatchEvent(new Event("themechoice"));
+    };
+  }, []);
 
   const go = (next: Flow | null) => { setFlow(next); setMessage(null); };
 
@@ -66,7 +76,8 @@ export default function Welcome() {
   const notice = message && <p role={message.good ? "status" : "alert"} className="rounded-[24px] bg-page p-5 text-[17px] font-medium text-plum">{message.text}</p>;
 
   return (
-    <main className="-mt-[var(--safe-top)] flex min-h-dvh flex-col overflow-hidden bg-violet text-page lg:grid lg:grid-cols-2">
+    // Pinned to the edges instead of using a height: on phones, 100dvh can be taller than what is visible.
+    <main className="fixed inset-0 flex flex-col overflow-x-hidden overflow-y-auto overscroll-none bg-violet text-page lg:grid lg:grid-cols-2">
       {/* The symbol hangs from the top edge, like a bookmark in a book. */}
       <div className={`${flow ? "hidden lg:flex" : "flex"} relative min-h-24 flex-1 justify-center lg:items-start`}>
         <Logo onViolet motion="arrive" className="absolute -top-4 h-[calc(100%+16px)] max-h-[42dvh] max-w-[78vw] lg:static lg:-mt-5 lg:h-[78dvh] lg:max-h-none lg:max-w-[42vw]" />
@@ -86,7 +97,7 @@ export default function Welcome() {
           <p className="text-center text-[15px] lg:mt-3">You agree to our <Link href="/terms" className="py-3 font-bold whitespace-nowrap">Terms</Link> and <Link href="/privacy" className="py-3 font-bold whitespace-nowrap">Privacy Policy</Link></p>
         </div>
       ) : (
-        <form key={flow} onSubmit={submit} className="rise mx-auto flex min-h-dvh w-full max-w-lg flex-col px-6 pt-[calc(24px+var(--safe-top))] pb-[calc(24px+var(--safe-bottom))] lg:justify-center">
+        <form key={flow} onSubmit={submit} className="rise mx-auto flex min-h-full w-full max-w-lg shrink-0 flex-col px-6 pt-[calc(24px+var(--safe-top))] pb-[calc(24px+var(--safe-bottom))] lg:justify-center">
           <button type="button" onClick={() => go(flow === "reset" ? "signin" : null)} aria-label="Back" className="grid size-12 place-items-center rounded-full bg-page/15"><ArrowLeft className="size-[22px]" /></button>
           <h1 className="display mt-10 text-[42px]">{WORDS[flow].title}</h1>
           <div className="mt-8 space-y-4">
@@ -94,7 +105,7 @@ export default function Welcome() {
             <input name="email" type="email" required autoCapitalize="none" autoComplete="username" aria-label="Email" placeholder="Email" className={input} />
             {flow !== "reset" && (
               <div className="relative">
-                <input name="password" type={visible ? "text" : "password"} required minLength={flow === "signup" ? 8 : undefined} autoComplete={flow === "signup" ? "new-password" : "current-password"} aria-label="Password" placeholder={flow === "signup" ? "Password, 8 or more characters" : "Password"} className={`${input} pr-14`} />
+                <input name="password" type={visible ? "text" : "password"} required minLength={flow === "signup" ? 8 : undefined} autoComplete={flow === "signup" ? "new-password" : "current-password"} aria-label="Password" placeholder={flow === "signup" ? "Password (8 or more)" : "Password"} className={`${input} pr-14`} />
                 <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? "Hide password" : "Show password"} className="absolute top-2 right-0 grid size-12 place-items-center">{visible ? <EyeOff className="size-6" /> : <Eye className="size-6" />}</button>
               </div>
             )}

@@ -21,10 +21,10 @@ export default function NativeApp() {
     if (!isNative) return;
     void SplashScreen.hide();
     const root = document.documentElement;
-    const matchBars = () => void SystemBars.setStyle({ style: root.dataset.theme === "light" ? SystemBarsStyle.Light : SystemBarsStyle.Dark });
+    const matchBars = () => void SystemBars.setStyle({ style: root.dataset.theme === "light" && root.dataset.screen !== "welcome" ? SystemBarsStyle.Light : SystemBarsStyle.Dark });
     matchBars();
     const observer = new MutationObserver(matchBars);
-    observer.observe(root, { attributeFilter: ["data-theme"] });
+    observer.observe(root, { attributeFilter: ["data-theme", "data-screen"] });
     return () => observer.disconnect();
   }, []);
 

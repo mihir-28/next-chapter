@@ -61,11 +61,15 @@ html {
 }
 
 body {
-  min-height: 100dvh;
   padding-top: var(--safe-top);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+}
+
+[data-screen="welcome"],
+[data-screen="welcome"] body {
+  background: #5e32e4;
 }
 
 button,
