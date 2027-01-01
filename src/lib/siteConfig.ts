@@ -22,7 +22,7 @@ export const siteConfig = {
         "reading dashboard",
         "PWA book tracker"
     ],
-    version: "2.3.0",
+    version: "2.3.1",
     emailSignIn: true,
     repository: "https://github.com/mihir-28/next-chapter",
     // See docs/feedback.md

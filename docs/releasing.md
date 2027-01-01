@@ -77,3 +77,4 @@ The first time, a personal developer account made after 13 November 2023 needs 1
 | `2.1.1` | The board moves one lane at a time |
 | `2.2.0` | Email sign-in, and the first Android build |
 | `2.3.0` | Motion: covers travel, screens slide, and bookmarks fall when you finish |
+| `2.3.1` | The sign-in screen fits phones with system bars |
