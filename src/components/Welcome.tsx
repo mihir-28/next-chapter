@@ -66,27 +66,27 @@ export default function Welcome() {
   const notice = message && <p role={message.good ? "status" : "alert"} className="rounded-[24px] bg-page p-5 text-[17px] font-medium text-plum">{message.text}</p>;
 
   return (
-    <main className="-mt-[env(safe-area-inset-top,0px)] flex min-h-dvh flex-col overflow-hidden bg-violet text-page lg:grid lg:grid-cols-2">
+    <main className="-mt-[var(--safe-top)] flex min-h-dvh flex-col overflow-hidden bg-violet text-page lg:grid lg:grid-cols-2">
       {/* The symbol hangs from the top edge, like a bookmark in a book. */}
-      <div className={`${flow ? "hidden lg:flex" : "flex"} justify-center lg:items-start`}>
-        <Logo onViolet className="-mt-5 h-[38dvh] max-w-[80vw] lg:h-[78dvh] lg:max-w-[42vw]" />
+      <div className={`${flow ? "hidden lg:flex" : "flex"} relative min-h-24 flex-1 justify-center lg:items-start`}>
+        <Logo onViolet className="absolute -top-4 h-[calc(100%+16px)] max-h-[42dvh] max-w-[78vw] lg:static lg:-mt-5 lg:h-[78dvh] lg:max-h-none lg:max-w-[42vw]" />
       </div>
 
       {!flow ? (
-        <div className="mx-auto mt-auto flex w-full max-w-lg flex-col px-6 pt-12 pb-[calc(24px+env(safe-area-inset-bottom,0px))] lg:mt-0 lg:justify-center lg:pt-0">
-          <h1 className="display text-[clamp(44px,13vw,72px)]">Know what to read next.</h1>
-          <p className="mt-5 text-[19px] leading-relaxed">Keep every advance copy and its review date in one place.</p>
-          <div className="mt-9 space-y-3.5">
+        <div className="mx-auto flex w-full max-w-lg flex-col px-6 pt-8 pb-[calc(12px+var(--safe-bottom))] lg:mt-0 lg:justify-center lg:pt-0">
+          <h1 className="display text-[clamp(36px,11.5vw,46px)] lg:text-[72px]">Know what to read next.</h1>
+          <p className="mt-3 text-[18px] leading-relaxed lg:mt-5 lg:text-[19px]">Keep every advance copy and its review date in one place.</p>
+          <div className="mt-6 space-y-3 lg:mt-9">
             {!hasFirebaseConfig && <p role="alert" className="rounded-[24px] bg-page p-5 text-[17px] text-plum">Sign-in is not set up in this build. Add the Firebase settings and rebuild.</p>}
             {notice}
             <button onClick={() => void attempt(signInWithGoogle)} disabled={busy || !hasFirebaseConfig} className={`${button} bg-page text-plum`}><GoogleMark /> Continue with Google</button>
             {canUseEmail && <button onClick={() => go("signup")} disabled={busy} className={`${button} border-2 border-page`}>Sign up with email</button>}
             {canUseEmail && <button onClick={() => go("signin")} disabled={busy} className="h-12 w-full text-[17px]">Already have an account? <b>Sign in</b></button>}
           </div>
-          <p className="mt-6 text-center text-[15px]">You agree to our <Link href="/terms" className="py-3 font-bold whitespace-nowrap">Terms</Link> and <Link href="/privacy" className="py-3 font-bold whitespace-nowrap">Privacy Policy</Link></p>
+          <p className="text-center text-[15px] lg:mt-3">You agree to our <Link href="/terms" className="py-3 font-bold whitespace-nowrap">Terms</Link> and <Link href="/privacy" className="py-3 font-bold whitespace-nowrap">Privacy Policy</Link></p>
         </div>
       ) : (
-        <form key={flow} onSubmit={submit} className="rise mx-auto flex min-h-dvh w-full max-w-lg flex-col px-6 pt-[calc(24px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))] lg:justify-center">
+        <form key={flow} onSubmit={submit} className="rise mx-auto flex min-h-dvh w-full max-w-lg flex-col px-6 pt-[calc(24px+var(--safe-top))] pb-[calc(24px+var(--safe-bottom))] lg:justify-center">
           <button type="button" onClick={() => go(flow === "reset" ? "signin" : null)} aria-label="Back" className="grid size-12 place-items-center rounded-full bg-page/15"><ArrowLeft className="size-[22px]" /></button>
           <h1 className="display mt-10 text-[42px]">{WORDS[flow].title}</h1>
           <div className="mt-8 space-y-4">

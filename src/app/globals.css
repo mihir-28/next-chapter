@@ -3,6 +3,9 @@
 /* Brand colours. See brand/next-chapter-brand-book.pdf. */
 :root {
   color-scheme: dark;
+  /* The Android app sets --safe-area-inset-*, browsers use env(). */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --bg: #1b0f2e;
   --card: #281a40;
   --raised: #3e2d5c;
@@ -59,7 +62,7 @@ html {
 
 body {
   min-height: 100dvh;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);

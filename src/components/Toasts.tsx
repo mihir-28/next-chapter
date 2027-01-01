@@ -6,8 +6,8 @@ export default function Toasts() {
   return (
     <Toaster
       position="top-center"
-      offset={{ top: "calc(20px + env(safe-area-inset-top, 0px))" }}
-      mobileOffset={{ top: "calc(16px + env(safe-area-inset-top, 0px))" }}
+      offset={{ top: "calc(20px + var(--safe-top))" }}
+      mobileOffset={{ top: "calc(16px + var(--safe-top))" }}
       toastOptions={{
         unstyled: true,
         classNames: {

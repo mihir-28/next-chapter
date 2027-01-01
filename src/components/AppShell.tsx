@@ -52,14 +52,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Card className="mx-auto mt-10 max-w-lg space-y-5 text-center">
               <h1 className="display text-[30px]">Couldn&apos;t load your books</h1>
               <p className="text-[17px] text-soft">They are safe. Check your connection and try again.</p>
-              <button onClick={() => window.location.reload()} className={primaryButton}>Try again</button>
+              <button onClick={() => window.location.assign("/")} className={primaryButton}>Try again</button>
             </Card>
           ) : loadingBooks ? <Loading /> : children}
         </div>
       </main>
 
       {!focused && (
-        <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-b from-transparent to-bg to-45% px-5 pt-11 pb-[calc(16px+env(safe-area-inset-bottom,0px))] lg:hidden">
+        <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-b from-transparent to-bg to-45% px-5 pt-11 pb-[calc(16px+var(--safe-bottom))] lg:hidden">
           <div className="pointer-events-auto mx-auto flex h-[68px] max-w-[420px] gap-3">
             <div className="flex flex-1 rounded-full bg-raised p-2">
               {NAV.map(({ name, href, icon: Icon }) => (
