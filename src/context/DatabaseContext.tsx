@@ -85,4 +85,3 @@ export const DatabaseProvider = ({ children }: { children: React.ReactNode }) =>
 
 export const useDatabase = () => useContext(DatabaseContext);
 
-export type { ARC, NewARCData, ReadingStatus, ReviewStatus } from "@/lib/books";
