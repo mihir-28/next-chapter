@@ -102,6 +102,6 @@ test("spreadsheet export quotes text and disarms formulas", () => {
 test("feedback opens a filled-in GitHub issue", async () => {
   const { describeSystem, issueUrl } = await import("../src/lib/feedback.ts");
   assert.equal(describeSystem("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36 Edg/140.0"), "Edge on Windows");
-  const url = new URL(issueUrl("https://github.com/a/b", { kind: "idea", title: "A & B", what: "More\nlines", about: "x" }));
+  const url = new URL(issueUrl("https://github.com/a/b", { id: "1", kind: "idea", title: "A & B", what: "More\nlines", about: { version: "2", system: "x" } }));
   assert.deepEqual([url.pathname, url.searchParams.get("title"), url.searchParams.get("labels")], ["/a/b/issues/new", "A & B", "enhancement"]);
 });

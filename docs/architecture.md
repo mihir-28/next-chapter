@@ -21,6 +21,7 @@ Browser <── notification ── browser's push service <── "remind", eve
 | `src/context/` | Sign-in and the live list of books |
 | `src/components/`, `src/app/` | Screens |
 | `netlify/functions/` | `push` turns reminders on and off, `remind` sends them |
+| `relay/` | Turns feedback into GitHub issues. See [Feedback](feedback.md) |
 | `public/sw.js` | Offline pages and showing notifications |
 | `firestore.rules` | A copy of the live rules: each account reaches only its own books |
 
