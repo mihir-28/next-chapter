@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
 import type { Tone } from "@/lib/books";
+import { goBack } from "@/lib/motion";
 
-export const primaryButton = "flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-act px-7 text-[19px] font-bold text-on-act transition active:scale-[0.98] disabled:opacity-50";
-export const quietButton = "flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-raised px-6 text-[17px] font-semibold text-text transition active:scale-[0.98] disabled:opacity-50";
-export const roundButton = "grid size-12 shrink-0 place-items-center rounded-full bg-card text-text transition hover:bg-raised active:scale-95";
+export const primaryButton = "flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-act px-7 text-[19px] font-bold text-on-act transition active:scale-[0.96] disabled:opacity-50";
+export const quietButton = "flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-raised px-6 text-[17px] font-semibold text-text transition active:scale-[0.96] disabled:opacity-50";
+export const roundButton = "grid size-12 shrink-0 place-items-center rounded-full bg-card text-text transition hover:bg-raised active:scale-90";
 export const textLink = "font-semibold text-act";
 
 export const TONE_TEXT: Record<Tone, string> = { late: "text-late", soon: "text-soon", ok: "text-ok", done: "text-soft" };
@@ -25,9 +27,11 @@ export function PageTitle({ title, children }: { title: string; children?: React
   );
 }
 
+/** Returns to where the person came from, or to `href` when they came from elsewhere. */
 export function BackButton({ href, close, label = "Back" }: { href: string; close?: boolean; label?: string }) {
   const Icon = close ? X : ArrowLeft;
-  return <Link href={href} aria-label={label} className={roundButton}><Icon className="size-[22px]" /></Link>;
+  const router = useRouter();
+  return <Link href={href} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); goBack(router, href); }} aria-label={label} className={roundButton}><Icon className="size-[22px]" /></Link>;
 }
 
 /** A field with its label inside, big enough to tap anywhere. */
@@ -54,7 +58,7 @@ export function Select({ className = "", children, ...props }: React.ComponentPr
 export function Bar({ value, label }: { value: number; label: string }) {
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="h-3 overflow-hidden rounded-full bg-raised">
-      <div className="h-full rounded-full bg-act transition-[width] duration-700" style={{ width: `${value}%` }} />
+      <div className="h-full rounded-full bg-act transition-[width] duration-700 ease-(--ease) starting:w-0!" style={{ width: `${value}%` }} />
     </div>
   );
 }
@@ -67,9 +71,10 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
     <dialog
       ref={ref}
       aria-label={title}
-      onClose={onClose}
+      // Stays for a moment, so it can be seen leaving.
+      onClose={() => setTimeout(onClose, 220)}
       onClick={(event) => { if (event.target === ref.current) ref.current?.close(); }}
-      className="rise w-[calc(100%-32px)] max-w-md rounded-[32px] bg-card text-text"
+      className="mb-[calc(16px+var(--safe-bottom))]! w-[calc(100%-32px)] max-w-md rounded-[32px] bg-card text-text sm:mb-auto!"
     >
       <div className="p-7">
         <div className="mb-6 flex items-start justify-between gap-4">
@@ -81,6 +86,20 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
     </dialog>
   );
 }
+
+/** A few choices side by side. The pill slides to the chosen one. */
+export function Segmented<T extends string>({ label, options, value, onChange, className = "" }: { label: string; options: [T, string][]; value: T | null; onChange: (value: T) => void; className?: string }) {
+  const index = options.findIndex(([option]) => option === value);
+  return (
+    <div role="group" aria-label={label} className={`relative grid auto-cols-fr grid-flow-col rounded-full p-2 ${className}`}>
+      {index >= 0 && <span aria-hidden="true" className="absolute inset-y-2 left-2 rounded-full bg-text transition-transform duration-350 ease-(--ease)" style={{ width: `calc((100% - 16px) / ${options.length})`, transform: `translateX(${index * 100}%)` }} />}
+      {options.map(([option, name]) => <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)} className={`relative h-12 rounded-full text-[17px] font-semibold transition-colors duration-300 ${option === value ? "text-bg" : "text-soft"}`}>{name}</button>)}
+    </div>
+  );
+}
+
+/** Closes the dialog around a button or form, with its animation. */
+export const closeDialog = (inside: Element) => inside.closest("dialog")?.close();
 
 export function Loading() {
   return (

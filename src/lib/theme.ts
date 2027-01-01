@@ -11,5 +11,8 @@ export function getTheme(): ThemeChoice {
 export function setTheme(choice: ThemeChoice) {
   if (choice === "system") localStorage.removeItem("theme");
   else localStorage.setItem("theme", choice);
-  window.dispatchEvent(new Event("themechoice"));
+  const change = () => void window.dispatchEvent(new Event("themechoice"));
+  // One soft fade for the whole screen, where the browser can.
+  if (document.startViewTransition) document.startViewTransition(change);
+  else change();
 }
