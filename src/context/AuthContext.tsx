@@ -48,6 +48,8 @@ export async function hasUnsentChanges(): Promise<boolean> {
 async function forgetDevice() {
   await terminate(db).catch(() => {});
   await clearIndexedDbPersistence(db).catch((error) => console.warn("Saved books not cleared, another tab is open:", error?.code));
+  // A full reload on purpose: the closed database cannot be used again on this page.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/");
 }
 
