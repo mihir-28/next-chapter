@@ -1,9 +1,10 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { addTransitionType, createContext, startTransition, useContext, useEffect, useMemo, useState } from "react";
 import { collection, deleteDoc, deleteField, doc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
+import { BOOKS_CHANGED } from "@/lib/motion";
 import type { ARC, NewARCData } from "@/lib/books";
 import { useAuth } from "./AuthContext";
 
@@ -44,16 +45,19 @@ export const DatabaseProvider = ({ children }: { children: React.ReactNode }) =>
 
   useEffect(() => {
     if (!uid) return;
+    let first = true;
     return onSnapshot(
       query(collection(db, "arcs"), where("ownerId", "==", uid)),
-      (snapshot) => setData({
-        uid,
-        failed: false,
-        arcs: snapshot.docs.map((item) => {
+      (snapshot) => {
+        const arcs = snapshot.docs.map((item) => {
           const fields = item.data({ serverTimestamps: "estimate" });
           return { ...fields, id: item.id, createdAt: fields.createdAt?.toDate?.() ?? null, updatedAt: fields.updatedAt?.toDate?.() ?? null } as ARC;
-        }),
-      }),
+        });
+        // The first books simply appear. After that, cards move to their new place.
+        if (first) setData({ uid, failed: false, arcs });
+        else startTransition(() => { addTransitionType(BOOKS_CHANGED); setData({ uid, failed: false, arcs }); });
+        first = false;
+      },
       (error) => {
         console.error("Loading books failed:", error);
         setData({ uid, arcs: [], failed: true });

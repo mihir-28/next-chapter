@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BackButton, Field, fieldInput, primaryButton, quietButton } from "@/components/ui";
+import { BackButton, Field, fieldInput, primaryButton, quietButton, Segmented } from "@/components/ui";
 import { aboutLine, describeSystem, issueUrl, sendFeedback, type Feedback } from "@/lib/feedback";
 import { siteConfig } from "@/lib/siteConfig";
 
@@ -40,7 +40,7 @@ export default function FeedbackPage() {
         <div className="space-y-3">
           <a href={sent.url} target="_blank" rel="noopener noreferrer" className={primaryButton}>See it on GitHub</a>
           <button onClick={() => { setSent(null); setId(crypto.randomUUID()); }} className={quietButton}>Send something else</button>
-          <Link href="/settings" className="flex h-14 items-center justify-center text-[17px] font-semibold text-act">Back to settings</Link>
+          <Link href="/settings" transitionTypes={["down"]} className="flex h-14 items-center justify-center text-[17px] font-semibold text-act">Back to settings</Link>
         </div>
       </div>
     );
@@ -52,9 +52,7 @@ export default function FeedbackPage() {
       <BackButton href="/settings" />
       <h1 className="display pt-5 text-[40px]">Tell us</h1>
       <p className="pb-4 text-[19px] leading-relaxed text-soft">What went wrong, or what would make this better?</p>
-      <div role="group" aria-label="Kind" className="grid grid-cols-2 gap-3">
-        {(["problem", "idea"] as const).map((item) => <button key={item} type="button" aria-pressed={kind === item} onClick={() => setKind(item)} className={`h-14 rounded-full text-[17px] font-semibold transition ${kind === item ? "bg-text text-bg" : "bg-card"}`}>{item === "problem" ? "A problem" : "An idea"}</button>)}
-      </div>
+      <Segmented label="Kind" options={[["problem", "A problem"], ["idea", "An idea"]]} value={kind} onChange={setKind} className="bg-card" />
       <Field label="In a few words"><input name="title" required maxLength={120} placeholder={kind === "problem" ? "The cover doesn't save" : "Sort by publisher"} className={fieldInput} /></Field>
       <Field label="Tell us more"><textarea name="what" required rows={6} maxLength={4000} placeholder={kind === "problem" ? "What did you do, and what happened?" : "How would you use it?"} className={`${fieldInput} resize-none text-[18px]! font-normal! leading-relaxed`} /></Field>
       <p className="px-2 py-2 text-base leading-relaxed text-soft">This becomes a public issue on GitHub, so leave out anything private. Your app version and browser are added, and nothing from your account.</p>

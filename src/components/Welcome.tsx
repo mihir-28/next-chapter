@@ -69,7 +69,7 @@ export default function Welcome() {
     <main className="-mt-[var(--safe-top)] flex min-h-dvh flex-col overflow-hidden bg-violet text-page lg:grid lg:grid-cols-2">
       {/* The symbol hangs from the top edge, like a bookmark in a book. */}
       <div className={`${flow ? "hidden lg:flex" : "flex"} relative min-h-24 flex-1 justify-center lg:items-start`}>
-        <Logo onViolet className="absolute -top-4 h-[calc(100%+16px)] max-h-[42dvh] max-w-[78vw] lg:static lg:-mt-5 lg:h-[78dvh] lg:max-h-none lg:max-w-[42vw]" />
+        <Logo onViolet motion="arrive" className="absolute -top-4 h-[calc(100%+16px)] max-h-[42dvh] max-w-[78vw] lg:static lg:-mt-5 lg:h-[78dvh] lg:max-h-none lg:max-w-[42vw]" />
       </div>
 
       {!flow ? (

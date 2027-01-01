@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { Bookmark, Check, ExternalLink, Pencil, Star } from "lucide-react";
 import { ProgressDialog, useBookActions } from "@/components/book-actions";
 import BookCover from "@/components/BookCover";
-import { BackButton, Bar, Card, Dialog, Loading, primaryButton, quietButton, roundButton, Select, TONE_TEXT } from "@/components/ui";
+import { BackButton, Bar, Card, closeDialog, Dialog, Loading, primaryButton, quietButton, roundButton, Select, TONE_TEXT } from "@/components/ui";
 import { useDatabase } from "@/context/DatabaseContext";
 import { dueInfo, formatDate, paceText, progressOf, STAGES, stageOf, type ARC, type Stage } from "@/lib/books";
 
@@ -43,14 +43,14 @@ function BookDetails({ book }: { book: ARC }) {
       <div className="mb-8 flex items-center gap-3">
         <BackButton href="/library" label="Back to library" />
         <span className="flex-1" />
-        {(stage === "to-read" || stage === "reading") && <button onClick={() => pin(book)} aria-pressed={!!book.pinned} aria-label="Read this one next" title="Read this one next" className={`${roundButton} ${book.pinned ? "bg-gold! text-plum!" : ""}`}><Bookmark className="size-[22px]" fill={book.pinned ? "currentColor" : "none"} /></button>}
-        <Link href={`/edit?id=${book.id}`} aria-label="Edit" className={roundButton}><Pencil className="size-5" /></Link>
+        {(stage === "to-read" || stage === "reading") && <button onClick={() => pin(book)} aria-pressed={!!book.pinned} aria-label="Read this one next" title="Read this one next" className={`${roundButton} ${book.pinned ? "bg-gold! text-plum!" : ""}`}><Bookmark key={String(!!book.pinned)} className={`size-[22px] ${book.pinned ? "pop" : ""}`} fill={book.pinned ? "currentColor" : "none"} /></button>}
+        <Link href={`/edit?id=${book.id}`} transitionTypes={["up"]} aria-label="Edit" className={roundButton}><Pencil className="size-5" /></Link>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5 lg:items-start">
         <div className="lg:col-span-2 lg:rounded-[28px] lg:bg-card lg:p-9">
           <div className="mb-3 flex items-end gap-6 lg:mb-0 lg:block">
-            <BookCover title={book.title} author={book.author} coverUrl={book.coverUrl} className="w-[38%] max-w-[260px] lg:w-[70%]" />
+            <BookCover id={book.id} title={book.title} author={book.author} coverUrl={book.coverUrl} className="w-[38%] max-w-[260px] lg:w-[70%]" />
             <div className="min-w-0 flex-1 lg:mt-8">
               <h1 className={`display wrap-break-word ${book.title.length > 34 ? "text-[28px]" : "text-[36px]"} lg:text-[44px]`}>{book.title}</h1>
               <p className="mt-2.5 text-[18px] text-soft">{book.author}</p>
@@ -84,7 +84,7 @@ function BookDetails({ book }: { book: ARC }) {
                   const done = step > index;
                   return (
                     <li key={label} className={`flex items-center gap-4 text-[18px] font-semibold ${done || step === index ? "" : "text-soft"}`}>
-                      <span className={`grid size-9 shrink-0 place-items-center rounded-full border-[3px] ${done ? "border-act bg-act text-on-act" : step === index ? "border-act" : "border-raised"}`}>{done && <Check className="size-5" strokeWidth={3} />}</span>
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-full border-[3px] ${done ? "border-act bg-act text-on-act" : step === index ? "border-act" : "border-raised"}`}>{done && <Check className="pop size-5" strokeWidth={3} />}</span>
                       {label}{done && <span className="sr-only"> (done)</span>}
                     </li>
                   );
@@ -102,7 +102,7 @@ function BookDetails({ book }: { book: ARC }) {
               <div role="group" aria-label="Your rating" className="mt-4 -ml-2 flex">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button key={star} onClick={() => void updateARC(book.id, { rating: star === book.rating ? 0 : star })} aria-label={`${star} ${star === 1 ? "star" : "stars"}`} aria-pressed={star === book.rating} className="grid h-13 w-13 place-items-center">
-                    <Star className={`size-9 ${star <= (book.rating || 0) ? "fill-gold text-gold" : "text-soft"}`} strokeWidth={1.8} />
+                    <Star key={String(star <= (book.rating || 0))} className={`size-9 ${star <= (book.rating || 0) ? "pop fill-gold text-gold" : "text-soft"}`} style={{ animationDelay: `${star * 45}ms` }} strokeWidth={1.8} />
                   </button>
                 ))}
               </div>
@@ -127,8 +127,8 @@ function BookDetails({ book }: { book: ARC }) {
         <Dialog title="Delete this book?" onClose={() => setOpen(null)}>
           <p className="mb-7 text-[18px] leading-relaxed text-soft">{book.title}, its notes and its rating will be gone for good.</p>
           <div className="space-y-3">
-            <button onClick={() => { void deleteARC(book.id); router.replace("/library"); }} className={`${primaryButton} bg-late! text-bg!`}>Delete</button>
-            <button onClick={() => setOpen(null)} className={quietButton}>Keep it</button>
+            <button onClick={() => { void deleteARC(book.id); router.replace("/library", { transitionTypes: ["back"] }); }} className={`${primaryButton} bg-late! text-bg!`}>Delete</button>
+            <button onClick={(event) => closeDialog(event.currentTarget)} className={quietButton}>Keep it</button>
           </div>
         </Dialog>
       )}

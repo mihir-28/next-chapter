@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
-import { Card, Dialog, Field, fieldInput, PageTitle, primaryButton, quietButton, Select } from "@/components/ui";
+import { Card, closeDialog, Dialog, Field, fieldInput, PageTitle, primaryButton, quietButton, Segmented, Select } from "@/components/ui";
 import { deleteAccount, explainAuthError, hasUnsentChanges, logOut, useAuth, usesPassword } from "@/context/AuthContext";
 import { useDatabase } from "@/context/DatabaseContext";
 import { toCsv, todayStr } from "@/lib/books";
@@ -77,9 +77,7 @@ function Theme() {
   return (
     <Card>
       <h2 className="display text-[28px]">Appearance</h2>
-      <div role="group" aria-label="Theme" className="mt-5 grid grid-cols-3 gap-2 rounded-full bg-bg p-2">
-        {(["system", "light", "dark"] as const).map((item) => <button key={item} aria-pressed={theme === item} onClick={() => { setTheme(item); choose(item); }} className={`h-12 rounded-full text-[17px] font-semibold capitalize transition ${theme === item ? "bg-text text-bg" : "text-soft"}`}>{item === "system" ? "Auto" : item}</button>)}
-      </div>
+      <Segmented label="Theme" options={[["system", "Auto"], ["light", "Light"], ["dark", "Dark"]]} value={theme} onChange={(item) => { setTheme(item); choose(item); }} className="mt-5 bg-bg" />
     </Card>
   );
 }
@@ -102,7 +100,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
         {withPassword && <Field label="Password" className="bg-bg!"><input name="password" type="password" required autoComplete="current-password" className={fieldInput} /></Field>}
         {error && <p role="alert" className="text-[17px] font-semibold text-late">{error}</p>}
         <button disabled={busy} className={`${primaryButton} bg-late! text-bg!`}>{busy ? "Deleting..." : "Delete everything"}</button>
-        <button type="button" onClick={onClose} className={quietButton}>Keep my account</button>
+        <button type="button" onClick={(event) => closeDialog(event.currentTarget)} className={quietButton}>Keep my account</button>
       </form>
     </Dialog>
   );
@@ -144,7 +142,7 @@ export default function SettingsPage() {
           </Card>
           <Card>
             <h2 className="display mb-3 text-[28px]">Help</h2>
-            {[["Send feedback", "/feedback"], ["Privacy policy", "/privacy"], ["Terms", "/terms"]].map(([label, href]) => <Link key={href} href={href} className={row}>{label}<ChevronRight className="size-5 text-soft" /></Link>)}
+            {[["Send feedback", "/feedback"], ["Privacy policy", "/privacy"], ["Terms", "/terms"]].map(([label, href]) => <Link key={href} href={href} transitionTypes={[href === "/feedback" ? "up" : "forward"]} className={row}>{label}<ChevronRight className="size-5 text-soft" /></Link>)}
           </Card>
           <Card>
             <h2 className="display text-[28px]">Account</h2>
@@ -161,7 +159,7 @@ export default function SettingsPage() {
         <Dialog title="Some changes aren't saved online yet" onClose={() => setOpen(null)}>
           <p className="mb-7 text-[18px] leading-relaxed text-soft">Signing out now would lose them. Connect to the internet first, and they save by themselves.</p>
           <div className="space-y-3">
-            <button onClick={() => setOpen(null)} className={primaryButton}>Stay signed in</button>
+            <button onClick={(event) => closeDialog(event.currentTarget)} className={primaryButton}>Stay signed in</button>
             <button onClick={() => void logOut()} className={`${quietButton} text-late!`}>Sign out and lose them</button>
           </div>
         </Dialog>
