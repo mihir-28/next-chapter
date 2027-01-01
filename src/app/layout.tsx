@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Inter } from "next/font/google";
+import { Inter, Literata } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { DatabaseProvider } from "@/context/DatabaseContext";
 import AppShell from "@/components/AppShell";
 import PWARegistration from "@/components/PWARegistration";
-import { Toaster } from "sonner";
+import Toasts from "@/components/Toasts";
 import { siteConfig } from "@/lib/siteConfig";
+import { THEME_SCRIPT } from "@/lib/theme";
 
-const outfit = Outfit({
-    subsets: ["latin"],
-    variable: "--font-outfit",
-    weight: ["400", "500", "600", "700", "800"],
-});
-
-const inter = Inter({
-    subsets: ["latin"],
-    variable: "--font-inter",
-    weight: ["300", "400", "500", "600", "700"],
-});
+const literata = Literata({ subsets: ["latin", "latin-ext"], variable: "--font-literata", axes: ["opsz"] });
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteConfig.url),
@@ -33,6 +25,7 @@ export const metadata: Metadata = {
     manifest: "/manifest.json",
     icons: {
         icon: [
+            { url: "/icon.svg", type: "image/svg+xml" },
             { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
             { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
             { url: "/favicon.ico" },
@@ -41,7 +34,7 @@ export const metadata: Metadata = {
     },
     appleWebApp: {
         capable: true,
-        statusBarStyle: "black-translucent",
+        statusBarStyle: "default",
         title: siteConfig.name,
     },
     openGraph: {
@@ -56,7 +49,7 @@ export const metadata: Metadata = {
                 url: siteConfig.images.og,
                 width: 1200,
                 height: 630,
-                alt: "Next Chapter | ARC Tracker",
+                alt: "Read. Review. Next chapter.",
             },
         ],
     },
@@ -74,31 +67,27 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#0f121d",
+    themeColor: "#1B0F2E",
     width: "device-width",
     initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
+    viewportFit: "cover",
 };
 
-export default function RootLayout({
-    children,
-}: Readonly<{
-    children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <html
-            lang="en"
-            className={`${outfit.variable} ${inter.variable} h-full antialiased`}
-        >
-            <body className="min-h-full flex flex-col bg-background text-slate-300 overflow-x-hidden selection:bg-[#0a84ff]/25 selection:text-white">
+        // The theme script sets data-theme before React starts.
+        <html lang="en" className={`${literata.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+            </head>
+            <body>
                 <AuthProvider>
                     <DatabaseProvider>
                         <AppShell>{children}</AppShell>
                     </DatabaseProvider>
                 </AuthProvider>
                 <PWARegistration />
-                <Toaster theme="dark" position="top-center" closeButton />
+                <Toasts />
             </body>
         </html>
     );

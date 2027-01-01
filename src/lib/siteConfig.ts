@@ -1,8 +1,8 @@
 export const siteConfig = {
     name: "Next Chapter",
-    title: "Next Chapter | ARC Tracker",
+    title: "Next Chapter: ARC tracker for book reviewers",
     description:
-        "Advance Reader Copy (ARC) tracker for book reviewers to manage reading progress and review deadlines efficiently.",
+        "Know which advance copy to read next, and when its review is due. A simple ARC tracker for book reviewers, on your phone and computer.",
     url: "https://nextchapter-app.mihirnagda.in",
     locale: "en_US",
     keywords: [
@@ -18,16 +18,14 @@ export const siteConfig = {
         "Edelweiss tracker",
         "review deadline manager",
         "reading planner",
-        "Mihir Nagda",
-        "Next.js",
-        "TypeScript",
-        "React",
-        "Tailwind CSS",
-        "JavaScript",
         "book reviewer app",
         "reading dashboard",
         "PWA book tracker"
     ],
+    version: "2.0.0",
+    // Turn on after enabling Email/Password in Firebase > Authentication > Sign-in method.
+    emailSignIn: false,
+    repository: "https://github.com/mihir-28/next-chapter",
     email: "mihirnagda28@gmail.com",
     location: "Mumbai, India",
     socialLinks: {
