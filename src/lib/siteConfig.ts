@@ -22,7 +22,7 @@ export const siteConfig = {
         "reading dashboard",
         "PWA book tracker"
     ],
-    version: "2.1.0",
+    version: "2.1.1",
     // Turn on after enabling Email/Password in Firebase > Authentication > Sign-in method.
     emailSignIn: false,
     repository: "https://github.com/mihir-28/next-chapter",
