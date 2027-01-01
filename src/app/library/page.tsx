@@ -36,7 +36,7 @@ function Board({ books }: { books: ARC[] }) {
   const { move } = useBookActions();
   const [over, setOver] = useState<Stage | null>(null);
   return (
-    <div className="no-scrollbar -mx-5 flex snap-x scroll-px-5 items-start gap-4 overflow-x-auto px-5 pb-4">
+    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 lg:snap-proximity items-start gap-4 overflow-x-auto px-5 pb-4">
       {STAGES.map(({ id, label }) => {
         const column = books.filter((book) => stageOf(book) === id);
         return (
@@ -51,7 +51,7 @@ function Board({ books }: { books: ARC[] }) {
               const book = books.find((item) => item.id === event.dataTransfer.getData("text/plain"));
               if (book) move(book, id);
             }}
-            className={`w-[290px] shrink-0 snap-start rounded-[28px] bg-card p-4 ${over === id ? "outline-3 outline-act" : ""}`}
+            className={`w-[min(320px,calc(100vw-76px))] shrink-0 snap-start snap-always rounded-[28px] bg-card p-4 ${over === id ? "outline-3 outline-act" : ""}`}
           >
             <h2 className="display flex items-center justify-between px-2 pt-2 pb-5 text-[24px]">{label}<span className="font-sans text-[17px] font-semibold tracking-normal text-soft">{column.length}</span></h2>
             <ul className="space-y-3">
