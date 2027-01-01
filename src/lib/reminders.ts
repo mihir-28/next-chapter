@@ -1,5 +1,5 @@
 /** Who is reminded of what, and when. Shared by the app and the hourly Netlify function. */
-import { daysLeft, stageOf, type ARC } from "./books.ts";
+import { dateStr, daysLeft, stageOf, type ARC } from "./books.ts";
 
 export interface Reminder {
   id: string;
@@ -80,4 +80,17 @@ export function readSchedule(value: unknown): Schedule | null {
     clean.push({ id: item.id, title: item.title, date: item.date, read: item.read === true });
   }
   return { timeZone, hour: hour!, reminders: clean };
+}
+
+/** For phones that schedule their own: every moment still to come, soonest first. Android allows 500 alarms for an app. */
+export function planReminders(reminders: Reminder[], hour: number, now: Date, most = 200): { at: Date; push: Push }[] {
+  return reminders
+    .flatMap((reminder) => [-3, -1, 0, 1].map((offset) => {
+      const [year, month, day] = reminder.date.split("-").map(Number);
+      const at = new Date(year, month - 1, day + offset, hour);
+      return { at, push: pushFor(reminder, dateStr(at))! };
+    }))
+    .filter(({ at }) => at > now)
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
+    .slice(0, most);
 }

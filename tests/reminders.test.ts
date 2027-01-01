@@ -95,3 +95,12 @@ test("the functions: turn on, remind, turn off, forget", async () => {
   assert.equal((await run("gone")).counts.gone, 1);
   assert.equal((await run()).sent.length, 0, "a dropped device is removed");
 });
+
+test("a phone plans every moment still to come, in its own time", async () => {
+  const { planReminders } = await import("../src/lib/reminders.ts");
+  const plan = planReminders([reminder, { ...reminder, id: "two", date: "2027-01-03" }], 9, new Date(2027, 0, 2, 9, 30));
+  assert.deepEqual(plan.map(({ at, push }) => [at.getDate(), at.getHours(), push.tag, push.title]), [
+    [3, 9, "one", "Review due tomorrow"], [3, 9, "two", "Review due today"], [4, 9, "one", "Review due today"], [4, 9, "two", "Review was due yesterday"], [5, 9, "one", "Review was due yesterday"],
+  ]);
+  assert.equal(planReminders(Array(200).fill({ ...reminder, date: "2027-06-01" }), 9, new Date(2027, 0, 1)).length, 200);
+});

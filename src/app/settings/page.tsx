@@ -8,6 +8,7 @@ import { Card, Dialog, Field, fieldInput, PageTitle, primaryButton, quietButton,
 import { deleteAccount, explainAuthError, hasUnsentChanges, logOut, useAuth, usesPassword } from "@/context/AuthContext";
 import { useDatabase } from "@/context/DatabaseContext";
 import { toCsv, todayStr } from "@/lib/books";
+import { isNative, shareFile } from "@/lib/native";
 import { pushSupport, reminderHour, sendTestReminder, turnOffReminders, turnOnReminders } from "@/lib/push";
 import { siteConfig } from "@/lib/siteConfig";
 import { getTheme, setTheme, type ThemeChoice } from "@/lib/theme";
@@ -46,7 +47,7 @@ function Reminders() {
   };
   const turnOn = (at: number) => attempt(async () => {
     if (await turnOnReminders(user!, arcs, at)) toast(`Reminders on, around ${hourLabel(at)}`);
-    else toast("Reminders stay off", { description: "Notifications were not allowed." });
+    else toast("Reminders stay off", { description: isNative ? "Allow notifications for Next Chapter in your phone's settings." : "Notifications were not allowed." });
   });
 
   return (
@@ -116,9 +117,11 @@ export default function SettingsPage() {
   const [leaving, setLeaving] = useState(false);
 
   const exportBooks = () => {
+    const name = `next-chapter-${todayStr()}.csv`;
+    if (isNative) return void shareFile(name, toCsv(arcs)).catch((error) => { console.error("Sharing failed:", error); toast.error("Couldn't share the file"); });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([toCsv(arcs)], { type: "text/csv" }));
-    link.download = `next-chapter-${todayStr()}.csv`;
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };

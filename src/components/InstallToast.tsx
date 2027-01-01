@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { isNative } from "@/lib/native";
 
 interface InstallPrompt extends Event {
   prompt(): Promise<void>;
@@ -17,7 +18,7 @@ const dismiss = () => localStorage.setItem(KEY, String(Date.now()));
 export default function InstallToast() {
   useEffect(() => {
     const installed = matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
-    if (installed || recentlyDismissed()) return;
+    if (isNative || installed || recentlyDismissed()) return;
     let timer: ReturnType<typeof setTimeout>;
 
     const offer = (event: Event) => {

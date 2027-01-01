@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { DatabaseProvider } from "@/context/DatabaseContext";
 import AppShell from "@/components/AppShell";
+import NativeApp from "@/components/NativeApp";
 import PWARegistration from "@/components/PWARegistration";
 import Toasts from "@/components/Toasts";
 import { siteConfig } from "@/lib/siteConfig";
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <body>
                 <AuthProvider>
                     <DatabaseProvider>
+                        <NativeApp />
                         <AppShell>{children}</AppShell>
                     </DatabaseProvider>
                 </AuthProvider>

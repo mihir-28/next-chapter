@@ -2,7 +2,9 @@
 import { readAddress, readSchedule } from "../../src/lib/reminders.ts";
 import { pushKeys, removeAccount, removeDevice, saveDevice, sender } from "../reminder-store.ts";
 
-const answer = (status: number, body: object = {}) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+// The Android app calls from its own local address.
+const APP = { "access-control-allow-origin": "https://localhost", "access-control-allow-headers": "authorization, content-type" };
+const answer = (status: number, body: object = {}) => Response.json(body, { status, headers: { "cache-control": "no-store", ...APP } });
 
 /** Asks Firebase who sent this. Nobody can change another account's reminders. */
 async function whoIs(request: Request): Promise<string | null> {
@@ -18,6 +20,7 @@ async function whoIs(request: Request): Promise<string | null> {
 
 export default async function handler(request: Request): Promise<Response> {
   if (request.method === "GET") return answer(200, { key: (await pushKeys()).publicKey });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: APP });
   if (request.method !== "POST") return answer(405);
 
   const text = await request.text();
