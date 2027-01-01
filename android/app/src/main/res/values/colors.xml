@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="violet">#5E32E4</color>
+    <!-- Shown for a moment before the app draws itself. The same as the background in globals.css. -->
+    <color name="window">#F8F3FF</color>
+</resources>

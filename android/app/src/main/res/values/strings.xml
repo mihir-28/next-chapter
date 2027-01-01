@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Next Chapter</string>
+    <string name="title_activity_main">Next Chapter</string>
+    <string name="package_name">com.afterthought.nextchapter</string>
+    <string name="custom_url_scheme">com.afterthought.nextchapter</string>
+    <string name="shortcut_add">Add a book</string>
+    <string name="shortcut_library">Library</string>
+</resources>

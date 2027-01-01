@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by brand/source/build.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <group android:scaleX="1.3333" android:scaleY="1.3333" android:translateX="77.333" android:translateY="84.000"><path android:fillColor="#F8F3FF" android:pathData="M14 4H30.5A7 7 0 0 1 36.4 7.3L64 50.5V86H58.5A7 7 0 0 1 52.6 82.7L32 50.5V80A6 6 0 0 1 26 86H14A6 6 0 0 1 8 80V10A6 6 0 0 1 14 4Z" /><path android:fillColor="#FFD25A" android:pathData="M68 4H86A6 6 0 0 1 92 10V86L80 75 68 86Z" /></group>
+</vector>

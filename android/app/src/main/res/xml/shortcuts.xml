@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@mipmap/ic_shortcut_add" android:shortcutShortLabel="@string/shortcut_add">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.afterthought.nextchapter" android:targetClass="com.afterthought.nextchapter.MainActivity" android:data="https://nextchapter-app.mihirnagda.in/add" />
+    </shortcut>
+    <shortcut android:shortcutId="library" android:enabled="true" android:icon="@mipmap/ic_shortcut_library" android:shortcutShortLabel="@string/shortcut_library">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.afterthought.nextchapter" android:targetClass="com.afterthought.nextchapter.MainActivity" android:data="https://nextchapter-app.mihirnagda.in/library" />
+    </shortcut>
+</shortcuts>
