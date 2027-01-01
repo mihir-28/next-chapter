@@ -151,12 +151,12 @@ export function findBooks(books: ARC[], { search = "", stage = "all", sort = "ne
     .sort((a, b) => Number(isDone(a)) - Number(isDone(b)) || order[sort](a, b));
 }
 
-/** "4 January", with the year when it is not this one. */
-export function formatDate(date: string | undefined, today = todayStr()): string {
+/** "4 January", with the year when it is more than half a year away. */
+export function formatDate(date: string | undefined, month: "long" | "short" = "long", today = todayStr()): string {
   if (!date || Number.isNaN(dayNumber(date))) return "";
   return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric", month: "long", timeZone: "UTC",
-    ...(date.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
+    day: "numeric", month, timeZone: "UTC",
+    ...(Math.abs(daysLeft(date, today)) > 180 && { year: "numeric" }),
   }).format(dayNumber(date) * 86_400_000);
 }
 

@@ -13,8 +13,10 @@ test("a book due today is due today in every time zone", () => {
   for (const zone of ["America/Los_Angeles", "America/New_York", "Europe/London", "Asia/Kolkata", "Pacific/Auckland"]) {
     process.env.TZ = zone;
     assert.equal(daysLeft(todayStr()), 0, zone);
-    assert.equal(formatDate("2027-01-04", TODAY), "4 January", zone);
+    assert.equal(formatDate("2027-01-04", "long", TODAY), "4 January", zone);
   }
+  assert.equal(formatDate("2026-12-28", "short", TODAY), "28 Dec");
+  assert.equal(formatDate("2026-03-02", "long", TODAY), "2 March 2026");
   process.env.TZ = before;
 });
 
@@ -95,4 +97,11 @@ test("spreadsheet export quotes text and disarms formulas", () => {
   const row = toCsv([book({ title: 'Say "hi", now', notes: "=HYPERLINK(1)" })]).split("\r\n")[1];
   assert.match(row, /^"Say ""hi"", now"/);
   assert.match(row, /"'=HYPERLINK\(1\)"/);
+});
+
+test("feedback opens a filled-in GitHub issue", async () => {
+  const { describeSystem, issueUrl } = await import("../src/lib/feedback.ts");
+  assert.equal(describeSystem("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36 Edg/140.0"), "Edge on Windows");
+  const url = new URL(issueUrl("https://github.com/a/b", { kind: "idea", title: "A & B", what: "More\nlines", about: "x" }));
+  assert.deepEqual([url.pathname, url.searchParams.get("title"), url.searchParams.get("labels")], ["/a/b/issues/new", "A & B", "enhancement"]);
 });
