@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { startTransition, Suspense, useState, ViewTransition } from "react";
 import { Columns3, LayoutGrid, Plus, Search, X } from "lucide-react";
 import { useBookActions } from "@/components/book-actions";
 import BookCover from "@/components/BookCover";
 import { Loading, PageTitle, primaryButton, quietButton, roundButton, Select, TONE_TEXT } from "@/components/ui";
+import { CARD, PAGE_IN, PAGE_OUT } from "@/lib/motion";
 import { useDatabase } from "@/context/DatabaseContext";
 import { dueInfo, findBooks, progressOf, STAGES, stageOf, type ARC, type Sort, type Stage } from "@/lib/books";
 
@@ -19,8 +20,8 @@ function Grid({ books }: { books: ARC[] }) {
         const due = dueInfo(book);
         return (
           <li key={book.id}>
-            <Link href={`/book?id=${book.id}`} className="block transition active:opacity-80">
-              <BookCover title={book.title} author={book.author} coverUrl={book.coverUrl} className={`w-full ${due.tone === "done" ? "opacity-60" : ""}`} />
+            <Link href={`/book?id=${book.id}`} transitionTypes={["forward"]} className="block transition active:opacity-80">
+              <BookCover id={book.id} title={book.title} author={book.author} coverUrl={book.coverUrl} className={`w-full ${due.tone === "done" ? "opacity-60" : ""}`} />
               <span className="mt-4 line-clamp-2 text-[18px] leading-snug font-semibold">{book.title}</span>
               <span className="mt-1 block truncate text-[15px] text-soft">{due.tone === "done" ? book.author : status(book)}</span>
               <span className={`mt-0.5 block text-base font-bold ${TONE_TEXT[due.tone]}`}>{due.label}</span>
@@ -58,9 +59,9 @@ function Board({ books }: { books: ARC[] }) {
               {column.map((book) => {
                 const due = dueInfo(book);
                 return (
-                  <li key={book.id} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", book.id)} className="rounded-[22px] bg-bg p-4">
-                    <Link href={`/book?id=${book.id}`} draggable={false} className="flex gap-4">
-                      <BookCover title={book.title} author={book.author} coverUrl={book.coverUrl} className="w-14" />
+                  <ViewTransition key={book.id} default={CARD}><li draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", book.id)} className="rounded-[22px] bg-bg p-4">
+                    <Link href={`/book?id=${book.id}`} transitionTypes={["forward"]} draggable={false} className="flex gap-4">
+                      <BookCover id={book.id} title={book.title} author={book.author} coverUrl={book.coverUrl} className="w-14" />
                       <span className="min-w-0">
                         <span className="line-clamp-2 text-[17px] leading-snug font-semibold">{book.title}</span>
                         <span className={`mt-1 block text-[15px] font-bold ${TONE_TEXT[due.tone]}`}>{due.tone === "done" ? book.author : due.label}</span>
@@ -69,7 +70,7 @@ function Board({ books }: { books: ARC[] }) {
                     <Select aria-label={`Move ${book.title} to`} value={id} onChange={(event) => move(book, event.target.value as Stage)} className="mt-4">
                       {STAGES.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
                     </Select>
-                  </li>
+                  </li></ViewTransition>
                 );
               })}
               {column.length === 0 && <li className="rounded-[22px] bg-bg px-5 py-8 text-center text-base text-soft">No books here</li>}
@@ -101,7 +102,7 @@ function Library() {
         <div className="flex gap-3">
           <button onClick={() => { setSearching(!searching); setSearch(""); }} aria-label={searching ? "Close search" : "Search"} aria-expanded={searching} className={roundButton}>{searching ? <X className="size-[22px]" /> : <Search className="size-[22px]" />}</button>
           <button onClick={() => show(board ? {} : { view: "board" })} aria-label={board ? "Show covers" : "Show board"} className={roundButton}>{board ? <LayoutGrid className="size-[22px]" /> : <Columns3 className="size-[22px]" />}</button>
-          <Link href="/add" className={`${primaryButton} hidden min-h-12! w-auto! text-[17px]! lg:flex`}><Plus className="size-5" strokeWidth={2.6} /> Add a book</Link>
+          <Link href="/add" transitionTypes={["up"]} className={`${primaryButton} hidden min-h-12! w-auto! text-[17px]! lg:flex`}><Plus className="size-5" strokeWidth={2.6} /> Add a book</Link>
         </div>
       </PageTitle>
 
@@ -111,9 +112,9 @@ function Library() {
         <div className="mt-10 rounded-[28px] bg-card p-8 lg:p-12">
           <h2 className="display text-[34px]">No books yet</h2>
           <p className="mt-3 mb-8 text-[19px] text-soft">Add your first advance copy and it shows up here.</p>
-          <Link href="/add" className={primaryButton}>Add a book</Link>
+          <Link href="/add" transitionTypes={["up"]} className={primaryButton}>Add a book</Link>
         </div>
-      ) : board ? <div className="mt-8"><Board books={books} /></div> : (
+      ) : board ? <ViewTransition key="board" enter={PAGE_IN} exit={PAGE_OUT} default="none"><div className="mt-8"><Board books={books} /></div></ViewTransition> : (
         <>
           <div className="no-scrollbar -mx-5 mt-7 flex gap-2.5 overflow-x-auto px-5 py-1">
             {[{ id: "all" as const, label: "All" }, ...STAGES].map(({ id, label }) => {
@@ -122,13 +123,13 @@ function Library() {
               return <button key={id} onClick={() => show(id === "all" ? {} : { stage: id })} aria-pressed={id === stage} className={`h-12 shrink-0 rounded-full px-5 text-[17px] font-semibold transition ${id === stage ? "bg-text text-bg" : "bg-card hover:bg-raised"}`}>{label} <span className="opacity-65">{number}</span></button>;
             })}
           </div>
-          <Select aria-label="Order" value={sort} onChange={(event) => setSort(event.target.value as Sort)} className="mt-5 mb-8 max-w-[270px]">
+          <Select aria-label="Order" value={sort} onChange={(event) => { const order = event.target.value as Sort; startTransition(() => setSort(order)); }} className="mt-5 mb-8 max-w-[270px]">
             <option value="nearest">Due soonest</option>
             <option value="furthest">Due latest</option>
             <option value="release">Release date</option>
             <option value="added">Newest added</option>
           </Select>
-          {books.length > 0 ? <Grid books={books} /> : (
+          {books.length > 0 ? <ViewTransition key={`${stage} ${sort}`} enter={PAGE_IN} exit={PAGE_OUT} default="none"><div><Grid books={books} /></div></ViewTransition> : (
             <div className="rounded-[28px] bg-card p-8 text-center">
               <p className="mb-6 text-[19px]">{search ? <>Nothing found for &ldquo;{search}&rdquo;.</> : "No books here."}</p>
               <button onClick={() => { setSearch(""); setSearching(false); show({}); }} className={quietButton}>Show all books</button>

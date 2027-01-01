@@ -6,6 +6,7 @@ import { App } from "@capacitor/app";
 import { SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { SplashScreen } from "@capacitor/splash-screen";
+import { goBack } from "@/lib/motion";
 import { isNative } from "@/lib/native";
 
 // Android keeps returning the address the app was started with, so it is used once.
@@ -48,11 +49,11 @@ export default function NativeApp() {
 
   useEffect(() => {
     if (!isNative) return;
-    const listener = App.addListener("backButton", ({ canGoBack }) => {
+    const listener = App.addListener("backButton", () => {
       const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
       if (dialog) dialog.close();
-      else if (pathname === "/" || !canGoBack) void App.minimizeApp();
-      else router.back();
+      else if (pathname === "/") void App.minimizeApp();
+      else goBack(router, "/");
     });
     return () => void listener.then((handle) => handle.remove());
   }, [pathname, router]);

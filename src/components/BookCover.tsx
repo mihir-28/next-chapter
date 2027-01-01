@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
+import { COVER } from "@/lib/motion";
 
 // A drawn cover for books without one: background, shape, text.
 const COLOURS = [["#0F5C5B", "#F3B49B", "#FDF1E4"], ["#F2B8C6", "#9C1F4B", "#4A0E26"], ["#22305E", "#F7D774", "#FFF7DF"], ["#D9E3DC", "#2F5D46", "#16352A"], ["#B8431D", "#FFE3B8", "#FFF6E8"], ["#3A1F4D", "#A7D08C", "#F0F7E8"]];
@@ -19,8 +20,20 @@ function hash(text: string) {
   return value;
 }
 
+/** With the book's `id`, the cover travels between screens that show the same book. */
+export default function BookCover({ id, ...cover }: CoverProps & { id?: string }) {
+  return id ? <ViewTransition name={`cover-${id}`} share={COVER} default="none"><Cover {...cover} /></ViewTransition> : <Cover {...cover} />;
+}
+
+interface CoverProps {
+  title: string;
+  author: string;
+  coverUrl?: string;
+  className?: string;
+}
+
 /** Give it a width. Text on a drawn cover scales with it. */
-export default function BookCover({ title, author, coverUrl, className = "" }: { title: string; author: string; coverUrl?: string; className?: string }) {
+function Cover({ title, author, coverUrl, className = "" }: CoverProps) {
   const [broken, setBroken] = useState<string>();
   const frame = `@container relative aspect-[2/3] shrink-0 overflow-hidden rounded-[6%/4%] ${className}`;
 

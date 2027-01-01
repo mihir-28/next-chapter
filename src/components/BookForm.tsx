@@ -62,7 +62,7 @@ export default function BookForm({ book, onSave }: { book?: ARC; onSave: (data: 
     };
     await onSave(data);
     toast(book ? "Saved" : `${data.title} added`);
-    router.replace(back);
+    router.replace(back, { transitionTypes: ["down"] });
   };
 
   return (
