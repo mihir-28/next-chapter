@@ -1,10 +1,15 @@
 # Documentation
 
-| Page | For |
-|---|---|
-| [Guide](guide.md) | Using the app |
-| [How it works](architecture.md) | The code, the data and the rules |
-| [Setup and releasing](releasing.md) | Running it on your computer and putting it online |
-| [Feedback](feedback.md) | How messages from the app become issues |
-| [Android](android.md) | What is left for Google Play |
-| [Brand book](../brand/next-chapter-brand-book.pdf) | Logo, colours, type and voice |
+**Using it**
+
+- [Using Next Chapter](guide.md): every part of the app, and help when something is off
+- [Privacy and safety](privacy.md): what is stored, and who can see it
+
+**Working on it**
+
+- [How it works](architecture.md): the design, with diagrams
+- [Reminders](notifications.md): what is sent, when, and how
+- [Feedback](feedback.md): how messages from the app become issues
+- [Releasing a version](releasing.md): the website and the Android app
+- [Contributing](../CONTRIBUTING.md): run it, test it, find your way around
+- [Brand book](../brand/next-chapter-brand-book.pdf): logo, colours, type and voice

@@ -1,55 +1,85 @@
-# How it works
+# How Next Chapter works
 
-Next.js 16 and React 19, hosted on Netlify. Every page is built ahead of time and runs in the browser. Accounts and books live in Firebase.
+In short: Next Chapter is one app that runs in two places. The website and the Android app share the same screens and the same code, your device decides
+what to read next, and Firebase looks after sign-in and storage.
 
-```
-Browser ── books, sign-in ──> Firebase (Auth, Firestore)
-   │
-   ├── title suggestions ───> Open Library
-   │
-   └── reminder schedule ───> Netlify function "push" ──> Netlify Blobs
-                                                             │
-Browser <── notification ── browser's push service <── "remind", every hour
-```
+<img src="images/overview.svg" width="100%" alt="The website and the Android app run the same Next Chapter app, which uses Firebase for sign-in and books, and Netlify for reminders in a browser.">
 
-## Where things are
+The only code that runs on a server sends reminders to browsers and passes on feedback. Everything else happens on your device.
 
-| Path | What |
-|---|---|
-| `src/lib/books.ts` | The rules: stages, days left, pace, what comes next. No browser or Firebase code |
-| `src/lib/reminders.ts` | Who is reminded of what, and when. Used by the app and the functions |
-| `src/context/` | Sign-in and the live list of books |
-| `src/components/`, `src/app/` | Screens |
-| `netlify/functions/` | `push` turns reminders on and off, `remind` sends them |
-| `relay/` | Turns feedback into GitHub issues. See [Feedback](feedback.md) |
-| `public/sw.js` | Offline pages and showing notifications |
-| `firestore.rules` | A copy of the live rules: each account reaches only its own books |
+## System design
 
-## Stages
+The numbers are the steps under [Follow a book](#follow-a-book).
 
-People see one path. It is saved in two older fields, so books from version 1 need no conversion.
+<img src="images/architecture.svg" width="100%" alt="Next Chapter in layers: screens, shared state, rules and the copy on the device, with Firestore below and browser and Android features beside them.">
 
-| Stage | `readingStatus` | `reviewStatus` | Deadline |
-|---|---|---|---|
-| To read | To Read | | Counts |
-| Reading | Currently Reading | | Counts |
-| To review | Finished | Not Started or Drafted | Counts |
-| Sent | Finished | Submitted | Met |
-| Posted | Finished | Published | Met |
-| Did not finish | DNF | | None |
+Four ideas shape it:
 
-Dates are plain `YYYY-MM-DD` text. They are never read in the local time zone, because that made every deadline a day early in the Americas.
+- **One copy of the truth.** [`DatabaseContext`](../src/context/DatabaseContext.tsx) listens to your books, and every screen draws from it.
+- **Worked out, never stored.** What comes next, days left and daily pace are worked out each time, so they can't go stale.
+- **Rules are kept apart from everything else.** [`books`](../src/lib/books.ts) and [`reminders`](../src/lib/reminders.ts) have no screens and no network in
+  them, which makes them easy to test.
+- **The device's copy comes first.** Changes are saved there, shown at once, and sent when there is a connection.
+
+## Follow a book
+
+| | What happens | Where |
+|---|---|---|
+| **1. Add** | You type a title, and Open Library suggests matches | [`BookForm`](../src/components/BookForm.tsx), [`lookup`](../src/lib/lookup.ts) |
+| **2. Place** | Its stage and date decide where it belongs in the queue | [`books`](../src/lib/books.ts) |
+| **3. Save** | It goes into the device's own copy, and the app carries on | [`DatabaseContext`](../src/context/DatabaseContext.tsx) |
+| **4. Sync** | Firestore checks that it is yours, then stores it | [`firestore.rules`](../firestore.rules) |
+| **5. Show** | Every open screen updates, on all your devices, and reminders are planned again | [`ReminderSync`](../src/components/ReminderSync.tsx) |
 
 ## What comes next
 
-A pinned book, then the one due soonest, then the one already started. Due soonest beats "most reading per day": otherwise a book that is 95% read and due tomorrow would lose to a long one due in two weeks.
+A pinned book, then the one due soonest, then the one already started.
 
-## Offline
+Due soonest beats "most reading per day". Otherwise a book that is 95% read and due tomorrow would lose to a long one due in two weeks.
 
-Firestore keeps the books on the device and sends changes later. Its promises wait for the server, so the app never waits for them. The service worker saves every page and its code when it is installed. Signing out clears the saved books.
+**Dates are plain text**, such as `2027-01-04`, and are never read in a time zone. Version 1 did that, and every deadline in the Americas was a day early.
 
-## Reminders
+## What is stored
 
-The app sends the titles and dates of books still due, the time zone and the chosen hour. `push` checks the Firebase sign-in and accepts only the addresses of browsers' own push services. `remind` runs every hour and sends what is due where it is that hour.
+One collection, `arcs`, with one record for each book. Every record carries its owner's ID.
 
-The key pair that signs the pushes is made on first use and kept in Netlify Blobs, so there is nothing to set up. Deleting the `reminder-settings` store makes a new pair, and everyone would have to turn reminders on again.
+People see one path. It is kept in two older fields, so books from version 1 needed no conversion:
+
+| Stage | `readingStatus` | `reviewStatus` |
+|---|---|---|
+| To read | `To Read` | `Not Started` |
+| Reading | `Currently Reading` | `Not Started` |
+| To review | `Finished` | `Not Started` or `Drafted` |
+| Sent | `Finished` | `Submitted` |
+| Posted | `Finished` | `Published` |
+| Did not finish | `DNF` | Any |
+
+Covers you upload are shrunk on the device and stored in the record itself, because Firestore allows 1 MiB for each.
+
+## Website and Android
+
+[Capacitor](https://capacitorjs.com) puts the finished website inside an Android app. The files are packed in, so it opens without a connection.
+[`native`](../src/lib/native.ts) and [`NativeApp`](../src/components/NativeApp.tsx) hold what differs:
+
+| | In a browser | In the Android app |
+|---|---|---|
+| **Google sign-in** | A Google window | The phone's own account list |
+| **Reminders** | Sent by Netlify every hour | Kept by the phone itself. [More](notifications.md) |
+| **Spreadsheet** | A download | The phone's share sheet |
+| **Offline** | The [service worker](../public/sw.js) saves every page | Everything is in the app |
+| **Back button** | The browser's | Closes a dialog, goes back, or leaves from Home |
+
+## When things go wrong
+
+| What happens | What Next Chapter does |
+|---|---|
+| There is no connection | Saves on the device and carries on |
+| You sign out with changes that were never sent | Warns you first |
+| You move a book by mistake | Offers **Undo** |
+| A cover can't be loaded | Draws one |
+| Open Library doesn't answer | Shows no suggestions. You can still type everything |
+| Feedback can't be sent | Keeps your text, and offers GitHub or email instead |
+| A browser drops its notification address | The next hourly run removes it |
+| The phone restarts | Android puts the reminders back |
+
+To find your way around the code, see [Contributing](../CONTRIBUTING.md#where-things-are).

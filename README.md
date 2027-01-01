@@ -12,7 +12,7 @@ Next Chapter looks at the pile and points at one book.
 [![Open the app](https://img.shields.io/badge/Web-Open_Next_Chapter-5E32E4)](https://nextchapter-app.mihirnagda.in)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/60441c4e-05ec-432d-92d2-53c2ee59d513/deploy-status)](https://app.netlify.com/projects/nextchapter-app/deploys)
 
-[Features](#features) · [Questions](#questions) · [Guide](docs/guide.md) · [How it works](docs/architecture.md) · [Brand book](brand/next-chapter-brand-book.pdf)
+[Features](#features) · [Questions](#questions) · [Guide](docs/guide.md) · [Privacy](docs/privacy.md) · [How it works](docs/architecture.md) · [Brand book](brand/next-chapter-brand-book.pdf)
 
 <img src="brand/banners/readme-banner-2400x1260.png" width="820" alt="Next Chapter. Read. Review. Next chapter. Know which advance copy to read next.">
 
@@ -64,6 +64,8 @@ Every book takes one path: **To read, Reading, To review, Sent, Posted**. Tap th
 - **Notes, ratings and links** to your reviews on Goodreads, StoryGraph and Amazon.
 - **Your books are yours.** Save them as a spreadsheet, or delete everything, from Settings.
 - **Phone and computer** show the same account. Install it from your browser.
+- **Sign in your way:** Google, or an email and password.
+- **An Android app** is on its way to Google Play.
 
 ## Questions
 
@@ -80,17 +82,46 @@ When you mark the review as sent. Finishing the book is not enough, because the 
 </details>
 
 <details>
-<summary><b>Do reminders work on an iPhone?</b></summary>
+<summary><b>I turned reminders on, but none arrive</b></summary>
 
-Yes, on iOS 16.4 or later, once you add Next Chapter to your Home Screen and open it from there.
+In **Settings > Reminders**, tap **Send me a test**. On an iPhone, they only work after you add Next Chapter to your Home Screen and open it from there.
+[More help](docs/guide.md#reminders)
 </details>
 
 <details>
 <summary><b>Where is my data kept?</b></summary>
 
-In Google Firebase, tied to your account, with a copy on your device. Reminders are kept on Netlify while they are on. See the [privacy policy](https://nextchapter-app.mihirnagda.in/privacy).
+In Google Firebase, tied to your account, with a copy on your device so the app works offline. It is not sold or used for ads.
+[More about privacy](docs/privacy.md)
 </details>
 
-## Something wrong, or an idea?
+<details>
+<summary><b>How do I delete everything?</b></summary>
 
-Use **Settings > Send feedback**, or [open an issue](https://github.com/mihir-28/next-chapter/issues).
+Go to **Settings > Delete account**. It removes your books, notes and reminders for good.
+</details>
+
+### Known limits
+
+- Books are added by hand. There is no import from NetGalley, Goodreads or StoryGraph.
+- Title suggestions come from a public catalogue, so a book that isn't out yet may be missing. Type it in yourself.
+- Reminders are set for each device, and can arrive a little late.
+- There is no iPhone app, only the website on the Home Screen.
+
+## Find out more
+
+| | |
+|---|---|
+| **[Using Next Chapter](docs/guide.md)** | What every part does |
+| **[Privacy and safety](docs/privacy.md)** | What is stored, where, and who can see it |
+| **[How it works](docs/architecture.md)** | The design, with diagrams |
+| **[Contributing](CONTRIBUTING.md)** | Run it, test it, change it |
+| **[Brand book](brand/next-chapter-brand-book.pdf)** | The logo, colours and type |
+
+<a href="docs/architecture.md"><img src="docs/images/overview.svg" width="820" alt="The website and the Android app run the same Next Chapter app, which uses Firebase for sign-in and books"></a>
+
+Found a problem, or missing something? Use **Settings > Send feedback** in Next Chapter, or [open an issue](../../issues/new).
+
+---
+
+Made by [Mihir Nagda](https://mihirnagda.in). Not connected to NetGalley, Goodreads, StoryGraph or Amazon.
