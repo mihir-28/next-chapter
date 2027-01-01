@@ -23,8 +23,7 @@ export const siteConfig = {
         "PWA book tracker"
     ],
     version: "2.1.1",
-    // Turn on after enabling Email/Password in Firebase > Authentication > Sign-in method.
-    emailSignIn: false,
+    emailSignIn: true,
     repository: "https://github.com/mihir-28/next-chapter",
     // See docs/feedback.md
     feedbackRelay: "https://next-chapter-feedback.mihirnagda28-cc5.workers.dev/report",
